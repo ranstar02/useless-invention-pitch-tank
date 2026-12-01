@@ -25,6 +25,9 @@ def main() -> int:
     if not line:
         print("pitch.txt is empty or only whitespace", file=sys.stderr)
         return 1
+    if "\n" in line:
+        print("pitch must be a single line", file=sys.stderr)
+        return 1
     if len(line) > 200:
         print(f"pitch is {len(line)} characters, over the 200 limit",
               file=sys.stderr)
@@ -34,6 +37,12 @@ def main() -> int:
     out_path = Path(out_dir) / "entry.txt"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(line, encoding="utf-8")
+
+    # Read back what the sandbox will grade: the file must hold exactly
+    # the validated line, nothing more.
+    if out_path.read_text(encoding="utf-8") != line:
+        print("entry.txt round-trip mismatch", file=sys.stderr)
+        return 1
 
     print(line)
     print(f"Wrote {len(line)} characters to {out_path}")
